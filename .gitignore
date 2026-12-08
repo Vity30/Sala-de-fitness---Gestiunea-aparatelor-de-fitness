@@ -1,0 +1,3 @@
+# Fisierele cu parole raman doar pe calculatorul fiecaruia
+.env
+node_modules

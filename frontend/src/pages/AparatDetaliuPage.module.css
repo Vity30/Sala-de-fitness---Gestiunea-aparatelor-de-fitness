@@ -558,6 +558,65 @@
   color: var(--accent-contrast);
 }
 
+/* Etapa 10: butoanele Editeaza si Sterge, pe acelasi rand */
+.actionRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.deleteBtn {
+  padding: 11px 16px;
+  border: 1.5px solid var(--bad-border);
+  border-radius: var(--control-radius);
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-family: var(--font-label);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.deleteBtn:hover {
+  border-color: var(--bad);
+}
+
+/* Etapa 10: formularul de editare, in locul prezentarii */
+.editPanel {
+  padding: 22px 24px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--texture), var(--card-bg);
+  box-shadow: var(--card-shadow);
+}
+
+.editTitle {
+  margin: 0 0 18px;
+  color: var(--accent);
+  font-family: var(--font-label);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cancelEdit {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cancelEdit:hover {
+  background: var(--accent-soft);
+}
+
 @media (max-width: 900px) {
   .grid,
   .columns { grid-template-columns: 1fr; }

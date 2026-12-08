@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import aparateRouter from "./routes/aparate.js";
+import grupeRouter from "./routes/grupe.js";
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/aparate", aparateRouter);
+app.use("/grupe", grupeRouter);
 
 // Ruta necunoscuta
 app.use((req, res) => {
@@ -24,6 +26,10 @@ app.use((req, res) => {
 
 // Tratare centralizata a erorilor (Express 5 trimite aici si erorile async)
 app.use((err, req, res, next) => {
+  // Cheie straina invalida, de exemplu grupa_id inexistent
+  if (err.code === "ER_NO_REFERENCED_ROW_2") {
+    return res.status(400).json({ error: "Grupa nu exista" });
+  }
   // JSON stricat in corpul cererii: e greseala clientului, nu a serverului
   if (err.type === "entity.parse.failed") {
     return res.status(400).json({ error: "Corpul cererii nu este JSON valid" });

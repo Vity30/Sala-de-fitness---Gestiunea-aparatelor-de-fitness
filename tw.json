@@ -2,5 +2,6 @@
   "resource": "aparate",
   "title": "nume",
   "done": "functional",
-  "sample": { "grupa": "Push" }
+  "sample": { "grupa_id": 2, "tip": "Compus" },
+  "categories": "grupe"
 }

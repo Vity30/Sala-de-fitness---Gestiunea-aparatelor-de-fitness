@@ -146,3 +146,17 @@
   .card { padding: 9px; }
   .card:hover { transform: none; }
 }
+
+/* Etapa 10: eticheta grupei, sub numele aparatului */
+.grupa {
+  display: block;
+  width: fit-content;
+  margin-top: 6px;
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+}

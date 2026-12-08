@@ -1,6 +1,6 @@
 // Validare pe server: datele de la client nu sunt niciodata de incredere.
-// Valorile fixe trebuie sa fie identice cu cele din frontend/src/constants.js.
-export const GRUPE = ["Legs", "Push", "Pull", "Arms", "Cardio", "Core"];
+// Valorile din ENUM trebuie sa fie identice cu cele din database/schema.sql
+// si din frontend/src/constants.js.
 export const TIPURI = ["Compus", "Izolare", "Cardio"];
 export const NIVELURI = ["Incepator", "Intermediar", "Avansat"];
 
@@ -9,20 +9,23 @@ const TEXT_MAX = 2000;
 const DATA_RE = /^\d{4}-\d{2}-\d{2}$/; // 2026-12-08
 const VIDEO_RE = /^[\w-]{6,20}$/; // id YouTube
 
-// Campurile optionale de detaliu: text simplu, liste de text sau valori fixe.
-// null inseamna "camp gol" si este acceptat peste tot.
-const CAMPURI_TEXT = { img: 200, descriere: TEXT_MAX, respiratie: TEXT_MAX, sfat: TEXT_MAX, videoCautare: 200, defectNota: 300 };
-const CAMPURI_LISTA = ["muschiPrincipali", "muschiSecundari", "pasi", "greseli"];
-const CAMPURI_FIXE = { tip: TIPURI, nivel: NIVELURI };
+// Detaliile exercitiului se salveaza impreuna, in coloana JSON "detalii"
+const DETALII_TEXT = { descriere: TEXT_MAX, respiratie: TEXT_MAX, sfat: TEXT_MAX, videoCautare: 200 };
+const DETALII_LISTA = ["muschiPrincipali", "muschiSecundari", "pasi", "greseli"];
 
 function esteText(v, max) {
   return typeof v === "string" && v.length <= max;
 }
 
+// Intoarce:
+//   erori   - lista de mesaje
+//   date    - coloanele tabelei aparate (numele coloanelor, nu ce a trimis clientul)
+//   detalii - campurile care merg in coloana JSON
 // partial = true pentru PATCH (se verifica doar campurile trimise)
 export function valideazaAparat(body, { partial = false } = {}) {
   const erori = [];
   const date = {};
+  const detalii = {};
 
   // nume: obligatoriu la adaugare
   if (!partial || body.nume !== undefined) {
@@ -35,13 +38,13 @@ export function valideazaAparat(body, { partial = false } = {}) {
     }
   }
 
-  // grupa: una din valorile fixe, implicit Legs
-  if (!partial || body.grupa !== undefined) {
-    const g = body.grupa ?? "Legs";
-    if (!GRUPE.includes(g)) {
-      erori.push(`grupa trebuie sa fie una din: ${GRUPE.join(", ")}`);
+  // grupa_id: null sau lipsa inseamna fara grupa; existenta o verifica cheia straina
+  if (!partial || body.grupa_id !== undefined) {
+    const g = body.grupa_id ?? null;
+    if (g !== null && (!Number.isInteger(g) || g <= 0)) {
+      erori.push("grupa_id trebuie sa fie un id valid sau null");
     } else {
-      date.grupa = g;
+      date.grupa_id = g;
     }
   }
 
@@ -56,40 +59,52 @@ export function valideazaAparat(body, { partial = false } = {}) {
     date.functional = false;
   }
 
-  // Campurile optionale: se verifica doar daca au fost trimise
-  for (const [camp, max] of Object.entries(CAMPURI_TEXT)) {
-    if (body[camp] === undefined) continue;
-    if (body[camp] === null || esteText(body[camp], max)) date[camp] = body[camp];
-    else erori.push(`${camp} trebuie sa fie text de maximum ${max} de caractere`);
-  }
-
-  for (const camp of CAMPURI_LISTA) {
-    if (body[camp] === undefined) continue;
-    const v = body[camp];
-    if (v === null || (Array.isArray(v) && v.length <= 20 && v.every((x) => esteText(x, 500)))) {
-      date[camp] = v;
-    } else {
-      erori.push(`${camp} trebuie sa fie o lista de texte`);
-    }
-  }
-
-  for (const [camp, valori] of Object.entries(CAMPURI_FIXE)) {
+  // tip si nivel: valorile din ENUM sau null
+  for (const [camp, valori] of [["tip", TIPURI], ["nivel", NIVELURI]]) {
     if (body[camp] === undefined) continue;
     if (body[camp] === null || valori.includes(body[camp])) date[camp] = body[camp];
     else erori.push(`${camp} trebuie sa fie una din: ${valori.join(", ")}`);
   }
 
+  if (body.img !== undefined) {
+    if (body.img === null || esteText(body.img, 200)) date.img = body.img;
+    else erori.push("img trebuie sa fie text de maximum 200 de caractere");
+  }
+
+  // defectData / defectNota din aplicatie devin defect_data / defect_nota in baza de date
   if (body.defectData !== undefined) {
     if (body.defectData === null || (typeof body.defectData === "string" && DATA_RE.test(body.defectData))) {
-      date.defectData = body.defectData;
+      date.defect_data = body.defectData;
     } else {
       erori.push("defectData trebuie sa fie o data de forma AAAA-LL-ZZ");
     }
   }
 
+  if (body.defectNota !== undefined) {
+    if (body.defectNota === null || esteText(body.defectNota, 300)) date.defect_nota = body.defectNota;
+    else erori.push("defectNota trebuie sa fie text de maximum 300 de caractere");
+  }
+
+  // Detaliile exercitiului
+  for (const [camp, max] of Object.entries(DETALII_TEXT)) {
+    if (body[camp] === undefined) continue;
+    if (body[camp] === null || esteText(body[camp], max)) detalii[camp] = body[camp];
+    else erori.push(`${camp} trebuie sa fie text de maximum ${max} de caractere`);
+  }
+
+  for (const camp of DETALII_LISTA) {
+    if (body[camp] === undefined) continue;
+    const v = body[camp];
+    if (v === null || (Array.isArray(v) && v.length <= 20 && v.every((x) => esteText(x, 500)))) {
+      detalii[camp] = v;
+    } else {
+      erori.push(`${camp} trebuie sa fie o lista de texte`);
+    }
+  }
+
   if (body.video !== undefined) {
     if (body.video === null || (typeof body.video === "string" && VIDEO_RE.test(body.video))) {
-      date.video = body.video;
+      detalii.video = body.video;
     } else {
       erori.push("video trebuie sa fie un id YouTube");
     }
@@ -101,13 +116,13 @@ export function valideazaAparat(body, { partial = false } = {}) {
     const randValid = (r) =>
       r && typeof r === "object" && ["nivel", "volum", "intensitate", "pauza"].every((k) => esteText(r[k], 100));
     if (p === null || (Array.isArray(p) && p.length <= 3 && p.every(randValid))) {
-      date.program = p;
+      detalii.program = p;
     } else {
       erori.push("program trebuie sa fie o lista de randuri cu nivel, volum, intensitate si pauza");
     }
   }
 
-  return { erori, date };
+  return { erori, date, detalii };
 }
 
 // Id-urile din adresa vin ca text; se accepta doar numere intregi pozitive

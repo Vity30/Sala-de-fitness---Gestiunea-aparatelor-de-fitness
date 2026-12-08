@@ -1,13 +1,24 @@
 import { useState } from "react";
-import { GRUPE } from "../constants.js";
+import { TIPURI } from "../constants.js";
 import styles from "./AparatForm.module.css";
 
 const NUME_MAX = 100;
+const GOL = { nume: "", grupa_id: null, tip: null, functional: false };
 
-// Formular controlat: state-ul React este sursa de adevar pentru campuri
-export default function AparatForm({ onAdd }) {
-  const [nume, setNume] = useState("");
-  const [grupa, setGrupa] = useState("Legs");
+// Formular controlat, folosit si la adaugare (pagina cu lista), si la editare (pagina de detaliu).
+// grupe vin de la server (GET /grupe); initial = valorile de pornire; onSubmit = functia de salvare.
+export default function AparatForm({
+  grupe = [],
+  initial = GOL,
+  onSubmit,
+  submitLabel = "Adauga aparatul",
+  resetDupaSalvare = true,
+  arataStatus = false,
+}) {
+  const [nume, setNume] = useState(initial.nume);
+  const [grupaId, setGrupaId] = useState(initial.grupa_id ?? null);
+  const [tip, setTip] = useState(initial.tip ?? null);
+  const [functional, setFunctional] = useState(initial.functional);
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
 
@@ -29,10 +40,14 @@ export default function AparatForm({ onAdd }) {
     setEroare("");
     setTrimite(true);
     try {
-      // Aparatul nou porneste ca defect, pana este verificat si bifat
-      await onAdd({ nume: nume.trim(), grupa, functional: false });
-      setNume(""); // campurile se golesc doar daca salvarea a reusit
-      setGrupa("Legs");
+      await onSubmit({ nume: nume.trim(), grupa_id: grupaId, tip, functional });
+      if (resetDupaSalvare) {
+        // campurile se golesc doar daca salvarea a reusit
+        setNume(GOL.nume);
+        setGrupaId(GOL.grupa_id);
+        setTip(GOL.tip);
+        setFunctional(GOL.functional);
+      }
     } catch (err) {
       setEroare(err.message); // textul scris ramane in camp
     } finally {
@@ -60,18 +75,49 @@ export default function AparatForm({ onAdd }) {
 
       <label className={styles.field}>
         Grupa musculara
+        {/* valorile din select sunt text; se convertesc inapoi in numar sau null */}
         <select
-          value={grupa}
-          onChange={(e) => setGrupa(e.target.value)}
-          data-testid="form-grupa"
+          value={grupaId ?? ""}
+          onChange={(e) => setGrupaId(e.target.value === "" ? null : Number(e.target.value))}
+          data-testid="form-grupa_id"
         >
-          {GRUPE.map((g) => (
-            <option key={g.value} value={g.value}>
-              {g.label}
+          <option value="">Fara grupa</option>
+          {grupe.map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.nume}
             </option>
           ))}
         </select>
       </label>
+
+      <label className={styles.field}>
+        Tip exercitiu
+        <select
+          value={tip ?? ""}
+          onChange={(e) => setTip(e.target.value === "" ? null : e.target.value)}
+          data-testid="form-tip"
+        >
+          <option value="">Nespecificat</option>
+          {TIPURI.map((t) => (
+            <option key={t.value} value={t.value}>
+              {t.label}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {/* Bifa apare doar la editare */}
+      {arataStatus && (
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={functional}
+            onChange={(e) => setFunctional(e.target.checked)}
+            data-testid="form-functional"
+          />
+          Aparat functional
+        </label>
+      )}
 
       {eroare && (
         <p className="error" data-testid="form-error">
@@ -85,13 +131,15 @@ export default function AparatForm({ onAdd }) {
         disabled={trimite}
         data-testid="form-submit"
       >
-        {trimite ? "Se salveaza..." : "Adauga aparatul"}
+        {trimite ? "Se salveaza..." : submitLabel}
       </button>
 
-      <p className={styles.hint}>
-        Aparatele noi apar ca <strong>defecte</strong> pana sunt verificate.
-        Bifeaza-le din lista cand sunt functionale.
-      </p>
+      {!arataStatus && (
+        <p className={styles.hint}>
+          Aparatele noi apar ca <strong>defecte</strong> pana sunt verificate.
+          Bifeaza-le din lista cand sunt functionale.
+        </p>
+      )}
     </form>
   );
 }

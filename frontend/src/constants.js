@@ -1,5 +1,5 @@
 // Grupele musculare intr-un singur loc, folosite de formular, card si pagina de detaliu.
-// "value" este exact ca in db.json, "label" este ce vede utilizatorul.
+// "value" este codul din tabela grupe (coloana cod), "label" este ce vede utilizatorul.
 export const GRUPE = [
   { value: "Legs", label: "Picioare", emoji: "🦵" },
   { value: "Push", label: "Piept", emoji: "🏋️" },
@@ -14,3 +14,10 @@ export const ETICHETE_GRUPA = Object.fromEntries(GRUPE.map((g) => [g.value, g.la
 
 // { Legs: "🦵", Push: "🏋️", ... }, folosit cand un aparat nu are poza
 export const EMOJI_GRUPA = Object.fromEntries(GRUPE.map((g) => [g.value, g.emoji]));
+
+// Tipul exercitiului: aceleasi valori ca ENUM-ul din database/schema.sql
+export const TIPURI = [
+  { value: "Compus", label: "Compus (mai multe articulatii)" },
+  { value: "Izolare", label: "Izolare (un singur muschi)" },
+  { value: "Cardio", label: "Cardio" },
+];

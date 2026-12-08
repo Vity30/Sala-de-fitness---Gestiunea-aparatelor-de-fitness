@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import AparatList from "../components/AparatList.jsx";
 import AparatForm from "../components/AparatForm.jsx";
-import { createAparat, deleteAparat, fetchAparate, updateAparat } from "../api.js";
+import { createAparat, deleteAparat, fetchAparate, fetchGrupe, updateAparat } from "../api.js";
 import { GRUPE } from "../constants.js";
 import { dataAzi } from "../dateUtils.js";
 import { useToast } from "../toast.js";
@@ -19,6 +19,7 @@ const SORTARI = {
 // Pagina principala: starea echipamentelor, formularul si lista
 export default function AparatePage() {
   const [aparate, setAparate] = useState([]);
+  const [grupe, setGrupe] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [filtru, setFiltru] = useState("toate");
@@ -32,11 +33,15 @@ export default function AparatePage() {
     let ignore = false;
     async function load() {
       try {
-        const data = await fetchAparate();
-        if (!ignore) setAparate(data);
+        // cele doua cereri pleaca in paralel
+        const [dateAparate, dateGrupe] = await Promise.all([fetchAparate(), fetchGrupe()]);
+        if (!ignore) {
+          setAparate(dateAparate);
+          setGrupe(dateGrupe);
+        }
       } catch (err) {
         if (!ignore) {
-          setError(`Nu am putut incarca datele: ${err.message}. Ruleaza npm run api?`);
+          setError(`Nu am putut incarca datele: ${err.message}. Serverul (backend) este pornit?`);
         }
       } finally {
         if (!ignore) setLoading(false);
@@ -166,7 +171,7 @@ export default function AparatePage() {
           <div className="panel-header">
             <h2>ADAUGA UN APARAT</h2>
           </div>
-          <AparatForm onAdd={handleAdd} />
+          <AparatForm grupe={grupe} onSubmit={handleAdd} />
         </section>
 
         <section className="panel">

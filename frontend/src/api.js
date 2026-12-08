@@ -43,3 +43,8 @@ export function deleteAparat(id) {
 export function fetchAparat(id) {
   return request(`/aparate/${id}`);
 }
+
+// Etapa 10: grupele musculare, din tabela grupe (pentru select-ul din formular)
+export function fetchGrupe() {
+  return request("/grupe");
+}

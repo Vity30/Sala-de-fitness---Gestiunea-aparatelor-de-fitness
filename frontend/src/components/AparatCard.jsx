@@ -50,6 +50,8 @@ export default function AparatCard({ aparat, onToggle, onDelete }) {
           <Link to={linkDetaliu} className={styles.title} data-testid="item-link">
             {aparat.nume}
           </Link>
+          {/* Etapa 10: numele grupei, adus de server prin JOIN */}
+          <span className={styles.grupa}>{aparat.grupa_nume ?? "Fara grupa"}</span>
         </h3>
       </div>
 

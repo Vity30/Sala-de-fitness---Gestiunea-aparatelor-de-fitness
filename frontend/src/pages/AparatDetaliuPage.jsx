@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { fetchAparat, updateAparat } from "../api.js";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import AparatForm from "../components/AparatForm.jsx";
+import { deleteAparat, fetchAparat, fetchGrupe, updateAparat } from "../api.js";
 import { comutaAparat, citesteAntrenament, contineAparat } from "../antrenament.js";
-import { EMOJI_GRUPA, ETICHETE_GRUPA } from "../constants.js";
+import { EMOJI_GRUPA } from "../constants.js";
 import { dataAzi, formateazaData } from "../dateUtils.js";
 import { useToast } from "../toast.js";
 import styles from "./AparatDetaliuPage.module.css";
@@ -10,7 +11,10 @@ import styles from "./AparatDetaliuPage.module.css";
 // Pagina unui singur aparat, la adresa /aparate/:id
 export default function AparatDetaliuPage() {
   const { id } = useParams(); // text din adresa, de exemplu "3"
+  const navigate = useNavigate();
   const [aparat, setAparat] = useState(null);
+  const [grupe, setGrupe] = useState([]);
+  const [editare, setEditare] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [inAntrenament, setInAntrenament] = useState(() =>
@@ -26,10 +30,12 @@ export default function AparatDetaliuPage() {
   useEffect(() => {
     let ignore = false;
 
-    fetchAparat(id)
-      .then((data) => {
+    // aparatul si grupele (pentru formularul de editare), in paralel
+    Promise.all([fetchAparat(id), fetchGrupe()])
+      .then(([data, dateGrupe]) => {
         if (!ignore) {
           setAparat(data);
+          setGrupe(dateGrupe);
           setNota(data.defectNota ?? "");
           setInAntrenament(contineAparat(citesteAntrenament(), id));
           setError(null); // o eroare de la un id anterior nu mai este valabila
@@ -107,6 +113,35 @@ export default function AparatDetaliuPage() {
     }
   }
 
+  // "Modifica" din CRUD: salveaza campurile din formularul de editare
+  async function handleSave(modificari) {
+    const schimbari = { ...modificari };
+    // Daca s-a schimbat starea, data si nota de mentenanta se actualizeaza ca la bifa din lista
+    if (modificari.functional !== aparat.functional) {
+      Object.assign(
+        schimbari,
+        modificari.functional ? { defectData: null, defectNota: null } : { defectData: dataAzi() }
+      );
+    }
+    const actualizat = await updateAparat(aparat.id, schimbari); // o eroare ajunge in formular
+    setAparat(actualizat);
+    setNota(actualizat.defectNota ?? "");
+    setEditare(false);
+    arataToast("Modificarile au fost salvate.");
+  }
+
+  // "Sterge" din CRUD: dupa confirmare, inapoi la lista
+  async function handleDelete() {
+    if (!window.confirm(`Stergi "${aparat.nume}"?`)) return;
+    try {
+      await deleteAparat(aparat.id);
+      arataToast(`"${aparat.nume}" a fost sters.`, { tip: "info" });
+      navigate("/"); // pagina aparatului tocmai a disparut
+    } catch (err) {
+      arataToast(`Nu am putut sterge aparatul: ${err.message}`, { tip: "eroare" });
+    }
+  }
+
   // Adauga sau scoate aparatul din antrenamentul personal (localStorage)
   function comutaAntrenament() {
     const nou = comutaAparat(aparat.id);
@@ -169,10 +204,40 @@ export default function AparatDetaliuPage() {
             >
               {aparat.functional ? "✕ Marcheaza ca defect" : "✓ Marcheaza ca reparat"}
             </button>
+            <div className={styles.actionRow}>
+              <button
+                className={styles.actionBtn}
+                onClick={() => setEditare(true)}
+                disabled={editare}
+                data-testid="detail-edit"
+              >
+                ✎ Editeaza
+              </button>
+              <button className={styles.deleteBtn} onClick={handleDelete} data-testid="detail-delete">
+                Sterge
+              </button>
+            </div>
           </div>
         </div>
 
         <div>
+          {editare ? (
+            <div className={styles.editPanel}>
+              <h2 className={styles.editTitle}>Editeaza aparatul</h2>
+              <AparatForm
+                grupe={grupe}
+                initial={aparat}
+                onSubmit={handleSave}
+                submitLabel="Salveaza"
+                resetDupaSalvare={false}
+                arataStatus
+              />
+              <button className={styles.cancelEdit} onClick={() => setEditare(false)}>
+                Renunta
+              </button>
+            </div>
+          ) : (
+          <>
           <h2 className={styles.title} data-testid="detail-title">
             {aparat.nume}
           </h2>
@@ -180,7 +245,7 @@ export default function AparatDetaliuPage() {
           {/* Campurile scurte ale aparatului */}
           <dl className={styles.fields}>
             <dt>Grupa musculara</dt>
-            <dd>{ETICHETE_GRUPA[aparat.grupa] ?? aparat.grupa}</dd>
+            <dd>{aparat.grupa_nume ?? "Fara grupa"}</dd>
             <dt>Stare</dt>
             <dd>
               <span className={aparat.functional ? "status status-functional" : "status status-defect"}>
@@ -278,6 +343,8 @@ export default function AparatDetaliuPage() {
                 </p>
               )}
             </div>
+          )}
+          </>
           )}
         </div>
       </div>

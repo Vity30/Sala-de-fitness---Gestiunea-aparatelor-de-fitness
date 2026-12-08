@@ -128,3 +128,20 @@
 .hint strong {
   color: var(--bad);
 }
+
+/* Etapa 10: randul cu bifa "Aparat functional", pe o singura linie */
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
