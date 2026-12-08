@@ -337,3 +337,15 @@ curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/aparate \
 curl -s -w ' -> %{http_code}\n' http://localhost:3001/aparate/999
 curl -s -w ' -> %{http_code}\n' -X DELETE http://localhost:3001/aparate/9
 ```
+
+### Checklist Etapa 9
+
+| ID | Requirement | Where (permalink) | How to check |
+| --- | --- | --- | --- |
+| S9-R1 | npm run dev in backend/ starts the API on 3001 | [backend/package.json#L7-L10](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/db836e0771504936ca929cb7d771849407fcae89/backend/package.json#L7-L10), [server.js](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/db836e0771504936ca929cb7d771849407fcae89/backend/src/server.js) | run it, open `/health` |
+| S9-R2 | all five routes answer with the right codes | [routes/aparate.js#L13-L71](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/db836e0771504936ca929cb7d771849407fcae89/backend/src/routes/aparate.js#L13-L71) | curl commands above |
+| S9-R3 | invalid data returns 400 with a clear message | [validation.js#L23-L111](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/db836e0771504936ca929cb7d771849407fcae89/backend/src/validation.js#L23-L111), [routes/aparate.js#L40-L49](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/db836e0771504936ca929cb7d771849407fcae89/backend/src/routes/aparate.js#L40-L49) | POST with an empty name |
+| S9-R4 | React app works with json-server removed | [frontend/package.json#L6-L11](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/db836e0771504936ca929cb7d771849407fcae89/frontend/package.json#L6-L11), [api.js#L10-L14](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/db836e0771504936ca929cb7d771849407fcae89/frontend/src/api.js#L10-L14) | stop everything but the backend |
+| S9-R5 | no CORS errors in the browser console | [app.js#L9](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/db836e0771504936ca929cb7d771849407fcae89/backend/src/app.js#L9) | open the console |
+| S9-R6 | README Stage 9 section + AI log | [README.md](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/db836e0771504936ca929cb7d771849407fcae89/README.md), [ai-log/etapa-09.md](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/db836e0771504936ca929cb7d771849407fcae89/ai-log/etapa-09.md) | read |
+| S9-R7 | commit "Stage 9" pushed | [commit db836e0](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/commit/db836e0771504936ca929cb7d771849407fcae89) | commit history |
