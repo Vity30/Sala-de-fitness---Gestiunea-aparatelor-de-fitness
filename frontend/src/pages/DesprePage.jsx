@@ -22,8 +22,8 @@ export default function DesprePage() {
         adauga in <strong>Antrenamentul meu</strong>, un plan personal salvat in browser.
       </p>
       <p className="page-text">
-        <strong>Stack:</strong> React, Vite, React Router, json-server. Urmeaza Node.js,
-        Express, MariaDB si Docker.
+        <strong>Stack:</strong> React, Vite si React Router in frontend; Node.js si Express
+        in backend. Urmeaza MariaDB si Docker.
       </p>
       <p className="page-text">
         <strong>Credite imagini:</strong> pozele pentru extensii si aparatul de impins provin

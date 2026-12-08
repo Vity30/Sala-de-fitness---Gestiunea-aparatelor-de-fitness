@@ -8,7 +8,9 @@ async function request(path, options = {}) {
     headers: { "Content-Type": "application/json", ...options.headers },
   });
   if (!res.ok) {
-    throw new Error(`Eroare server: ${res.status}`);
+    // API-ul propriu raspunde cu { error: "..." }
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || `Eroare server: ${res.status}`);
   }
   // 204 No Content nu are corp
   return res.status === 204 ? null : res.json();
@@ -19,7 +21,7 @@ export function fetchAparate() {
   return request("/aparate");
 }
 
-// Adaugarea: trimitem aparatul fara id, serverul il genereaza
+// Adaugarea: id-ul il genereaza serverul
 export function createAparat(aparat) {
   return request("/aparate", { method: "POST", body: JSON.stringify(aparat) });
 }

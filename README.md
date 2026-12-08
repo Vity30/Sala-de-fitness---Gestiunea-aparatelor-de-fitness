@@ -5,11 +5,12 @@ working or broken; machines can be added, marked as working or broken and delete
 its own page with exercise details: what it does, the muscles worked, how to do it and a recommended
 program per level.
 
-**Stack:** React 19 + Vite, React Router 7, json-server 0.17 (mock API).
+**Stack:** React 19 + Vite and React Router 7 in `frontend/`; Node.js and Express 5 in `backend/` (own REST API).
 
 ## Data model
 
-One record per machine (`aparat`), stored in `frontend/db.json` under the `aparate` key.
+One record per machine (`aparat`), served by the Express API at `/aparate`. In Stage 9 the data is kept in the
+server's memory: it starts from `backend/src/date-initiale.json` and resets when the server restarts.
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -27,6 +28,8 @@ One record per machine (`aparat`), stored in `frontend/db.json` under the `apara
 | `greseli` | list of text, optional | common mistakes |
 | `sfat` | text, optional | coach tip |
 | `program` | list, optional | one row per level: `nivel`, `volum` (sets x reps, or duration), `intensitate` (weight as % of 1RM, or speed), `pauza` |
+| `defectData`, `defectNota` | date and text, optional | when a machine was marked broken and what is wrong with it |
+| `videoCautare`, `video` | text, optional | YouTube search for a demonstration, or the id of one video to embed |
 
 `Core` is the usual English name for the trunk muscles (abs, obliques and lower back), so it is the value
 kept in the data; the app shows it as "Abdomen". The values stay in English because they are used in the code
@@ -60,7 +63,7 @@ in Stage 7.
 | Tool | Stages | Used for |
 | --- | --- | --- |
 | Gemini | 1-6 | HTML structure, CSS layout (grid, flexbox) and themes, JavaScript data logic, React components and state, json-server setup, Git help |
-| Claude | 7-8 | form and validation, saving changes to the API, React Router and the detail page, CSS Modules and theme variables, exercise content, README and checklists |
+| Claude | 7-9 | form and validation, saving changes to the API, React Router and the detail page, CSS Modules and theme variables, exercise content, the Express backend and server validation, README and checklists |
 
 Details per stage: see the `ai-log/` folder.
 
@@ -69,7 +72,6 @@ Details per stage: see the `ai-log/` folder.
 ```
 mockup/              Stages 1-2: static HTML/CSS mockup and plain JavaScript data logic
 frontend/            Stage 3 on: the React app (Vite)
-  db.json            data served by json-server
   public/img/        machine photos
   src/
     pages/           one component per page (list, detail, about, not found)
@@ -77,6 +79,13 @@ frontend/            Stage 3 on: the React app (Vite)
     api.js           every HTTP request
     constants.js     muscle groups (value, label, emoji)
     index.css        theme variables and shared classes
+backend/             Stage 9 on: the REST API (Node.js + Express)
+  src/
+    server.js        starts the server on port 3001
+    app.js           middleware (CORS, JSON), routes, 404 and error handling
+    validation.js    server-side validation of a machine
+    routes/aparate.js  the five routes under /aparate
+    date-initiale.json starting data, kept in memory
 ai-log/              AI log for each stage
 tw.json              resource description used by the automatic checks
 ```
@@ -88,11 +97,11 @@ tw.json              resource description used by the automatic checks
 **App (stage 3 on):**
 
 ```bash
-cd frontend
-npm install
-npm run api   # terminal 1: json-server on http://localhost:3001
-npm run dev   # terminal 2: the app on http://localhost:5173
+cd backend && npm install && npm run dev    # terminal 1: the API on http://localhost:3001
+cd frontend && npm install && npm run dev   # terminal 2: the app on http://localhost:5173
 ```
+
+Quick API check: open `http://localhost:3001/health` or `http://localhost:3001/aparate`.
 
 The API address is read from `VITE_API_URL`; to change it, copy `frontend/.env.example` to `frontend/.env`.
 
@@ -106,7 +115,8 @@ The API address is read from `VITE_API_URL`; to change it, copy `frontend/.env.e
 - [x] Stage 6: data from a mock API
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
-- [ ] Stage 9: own backend with Express
+- [x] Stage 9: own backend with Express
+- [ ] Stage 10: MariaDB and full CRUD
 
 Each checklist links to the files as they were in that stage's commit, so the line numbers match the code of that stage.
 
@@ -298,3 +308,32 @@ Chrome and Edge.
 | S8-R6 | data-testid for nav, item-link, detail, not-found | [Layout.jsx#L59](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/997a3486e6e6505fdc94c545335dc5392b29d2f8/frontend/src/components/Layout.jsx#L59), [AparatCard.jsx#L41](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/997a3486e6e6505fdc94c545335dc5392b29d2f8/frontend/src/components/AparatCard.jsx#L41), [AparatDetaliuPage.jsx#L69](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/997a3486e6e6505fdc94c545335dc5392b29d2f8/frontend/src/pages/AparatDetaliuPage.jsx#L69), [NotFoundPage.jsx#L6](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/997a3486e6e6505fdc94c545335dc5392b29d2f8/frontend/src/pages/NotFoundPage.jsx#L6) | `querySelectorAll` in the console |
 | S8-R7 | README Stage 8 section + AI log | [README.md](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/997a3486e6e6505fdc94c545335dc5392b29d2f8/README.md), [ai-log/etapa-08.md](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/997a3486e6e6505fdc94c545335dc5392b29d2f8/ai-log/etapa-08.md) | read |
 | S8-R8 | commit "Stage 8" pushed | [commit 997a348](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/commit/997a3486e6e6505fdc94c545335dc5392b29d2f8) | commit history |
+
+## Stage 9: own backend
+
+json-server is gone. The API is an Express server in `backend/`, with the five REST routes under `/aparate`,
+server-side validation, the right HTTP codes and CORS for the React app. Data is still kept in memory and
+resets on restart.
+
+| Method and route | Answer |
+| --- | --- |
+| `GET /aparate` | 200, the list |
+| `GET /aparate/:id` | 200, or 404 if it does not exist, 400 if the id is not a number |
+| `POST /aparate` | 201 with the new machine (the id comes from the server), or 400 |
+| `PATCH /aparate/:id` | 200 with the changed machine, or 400 / 404 |
+| `DELETE /aparate/:id` | 204, or 404 |
+
+Every error has the same shape, `{ "error": "..." }`, and the React app shows that message. The validation
+keeps only known fields (a whitelist): `nume` is required (max 100 characters), `grupa` must be one of the six
+groups, `functional` must be true or false, and the optional detail fields are checked by type. Anything else,
+including an `id` sent by the client, is ignored.
+
+```bash
+curl -s -w ' -> %{http_code}\n' http://localhost:3001/aparate
+curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/aparate \
+  -H "Content-Type: application/json" -d '{"nume":"Aparat pentru umeri","grupa":"Push"}'
+curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/aparate \
+  -H "Content-Type: application/json" -d '{"nume":""}'
+curl -s -w ' -> %{http_code}\n' http://localhost:3001/aparate/999
+curl -s -w ' -> %{http_code}\n' -X DELETE http://localhost:3001/aparate/9
+```
