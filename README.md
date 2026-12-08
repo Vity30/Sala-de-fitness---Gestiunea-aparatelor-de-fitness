@@ -391,3 +391,17 @@ cp .env.example .env
 docker compose up -d
 docker compose exec db mariadb -u sala_fitness -p sala_fitness -t -e "SELECT a.id, a.nume, a.functional, g.nume AS grupa FROM aparate a LEFT JOIN grupe g ON g.id = a.grupa_id"
 ```
+
+### Checklist Etapa 10
+
+| ID | Requirement | Where (permalink) | How to check |
+| --- | --- | --- | --- |
+| S10-R1 | three tables with primary and foreign keys | [database/schema.sql#L19-L55](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/62d3ca9f1b9595b2da52a3aa19738c78186a490b/database/schema.sql#L19-L55) | read |
+| S10-R2 | data survives server and container restart | [docker-compose.yml#L17-L21](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/62d3ca9f1b9595b2da52a3aa19738c78186a490b/docker-compose.yml#L17-L21) (volume) | restart, refresh |
+| S10-R3 | list shows the group name via JOIN | [routes/aparate.js#L10-L17](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/62d3ca9f1b9595b2da52a3aa19738c78186a490b/backend/src/routes/aparate.js#L10-L17) (SELECT_APARAT), [AparatCard.jsx#L54](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/62d3ca9f1b9595b2da52a3aa19738c78186a490b/frontend/src/components/AparatCard.jsx#L54) | open the list |
+| S10-R4 | add, edit, toggle, delete from the UI | [AparatDetaliuPage.jsx#L116-L143](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/62d3ca9f1b9595b2da52a3aa19738c78186a490b/frontend/src/pages/AparatDetaliuPage.jsx#L116-L143), [AparatDetaliuPage.jsx#L206-L238](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/62d3ca9f1b9595b2da52a3aa19738c78186a490b/frontend/src/pages/AparatDetaliuPage.jsx#L206-L238) | try each |
+| S10-R5 | no SQL built from client values | [routes/aparate.js](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/62d3ca9f1b9595b2da52a3aa19738c78186a490b/backend/src/routes/aparate.js) (all queries use ?) | search for `${` in queries |
+| S10-R6 | .env not on GitHub, app user is not root | [.gitignore](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/62d3ca9f1b9595b2da52a3aa19738c78186a490b/.gitignore), [backend/.env.example](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/62d3ca9f1b9595b2da52a3aa19738c78186a490b/backend/.env.example) | repo file list |
+| S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/62d3ca9f1b9595b2da52a3aa19738c78186a490b/docker-compose.yml) | run both |
+| S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/62d3ca9f1b9595b2da52a3aa19738c78186a490b/README.md), [ai-log/etapa-10.md](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/blob/62d3ca9f1b9595b2da52a3aa19738c78186a490b/ai-log/etapa-10.md) | read |
+| S10-R9 | commit "Stage 10" pushed | [commit 62d3ca9](https://github.com/Vity30/Sala-de-fitness---Gestiunea-aparatelor-de-fitness/commit/62d3ca9f1b9595b2da52a3aa19738c78186a490b) | commit history |
